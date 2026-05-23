@@ -1,0 +1,7 @@
+self_serve_analytics:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: ./dev.duckdb
+      threads: 4
