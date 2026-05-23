@@ -1,0 +1,7 @@
+dagster
+dagster-webserver
+dagster-dbt
+dbt-core
+dbt-duckdb
+hypothesis
+pytest

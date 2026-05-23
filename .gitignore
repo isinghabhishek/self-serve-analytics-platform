@@ -1,0 +1,28 @@
+# Environment variables
+.env
+
+# Python caching & build files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Kiro workflow runner/agent files
+.kiro/
+
+# dbt build artifacts
+dbt_project/target/
+dbt_project/dbt_packages/
+dbt_project/logs/
+
+# DuckDB database files (often generated locally)
+*.db
+*.db.tmp
+*.duckdb

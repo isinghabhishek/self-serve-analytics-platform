@@ -1,0 +1,111 @@
+x-dagster-env: &dagster-env
+  DAGSTER_HOME: ${DAGSTER_HOME:-/opt/dagster/dagster_home}
+  DBT_PROFILES_DIR: ${DBT_PROFILES_DIR:-/opt/dagster/app/dbt_project}
+
+services:
+  # ── Optional PostgreSQL warehouse (activate with --profile postgres) ──────
+  postgres:
+    profiles: [postgres]
+    image: postgres:15
+    environment:
+      POSTGRES_USER: analytics
+      POSTGRES_PASSWORD: analytics
+      POSTGRES_DB: analytics
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U analytics"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Dagster webserver ─────────────────────────────────────────────────────
+  dagster-webserver:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    image: self-serve-analytics/dagster
+    entrypoint: ["python", "scripts/validate_env.py"]
+    command: ["dagster-webserver", "-h", "0.0.0.0", "-p", "3000", "-w", "workspace.yaml"]
+    ports:
+      - "3000:3000"
+    environment:
+      <<: *dagster-env
+    volumes:
+      - dagster_home:/opt/dagster/dagster_home
+      - .:/opt/dagster/app
+    depends_on:
+      - dagster-daemon
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/server_info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ── Dagster daemon (scheduler + sensors) ─────────────────────────────────
+  dagster-daemon:
+    build:
+      context: .
+      dockerfile: Dockerfile.dagster
+    image: self-serve-analytics/dagster
+    entrypoint: ["python", "scripts/validate_env.py"]
+    command: ["dagster-daemon", "run"]
+    environment:
+      <<: *dagster-env
+    volumes:
+      - dagster_home:/opt/dagster/dagster_home
+      - .:/opt/dagster/app
+    healthcheck:
+      test: ["CMD", "dagster", "instance", "info"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ── Cube.js semantic layer ────────────────────────────────────────────────
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - "4000:4000"   # REST / GraphQL API
+      - "15432:15432" # SQL wire protocol (Postgres-compatible)
+    environment:
+      CUBEJS_API_SECRET: ${CUBE_API_SECRET}
+      CUBEJS_DB_TYPE: duckdb
+      CUBEJS_DB_DUCKDB_DATABASE_PATH: /cube/data/dev.duckdb
+      CUBEJS_DEV_MODE: "true"
+      CUBEJS_SQL_PORT: "15432"
+    volumes:
+      - ./cube:/cube/conf
+      - duckdb_data:/cube/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4000/cubejs-api/v1/meta"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+  # ── Metabase BI layer ─────────────────────────────────────────────────────
+  metabase:
+    image: metabase/metabase:latest
+    ports:
+      - "3001:3000"
+    environment:
+      MB_DB_TYPE: h2
+      MB_DB_FILE: /metabase-data/metabase.db
+      MB_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL}
+      MB_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD}
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      - cube
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+
+volumes:
+  postgres_data:
+  dagster_home:
+  duckdb_data:
+  metabase_data:
