@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: stg_finance__invoices
+    description: Silver layer staging model for finance invoices with deduplication
+    columns:
+      - name: invoice_id
+        description: Unique identifier for the invoice
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Foreign key to customer dimension
+        data_type: varchar
+        tests:
+          - not_null
+      - name: invoice_date
+        description: Date when the invoice was issued
+        data_type: date
+        tests:
+          - not_null
+      - name: amount_usd
+        description: Invoice amount in USD
+        data_type: numeric(12,2)
+        tests:
+          - not_null
+      - name: status
+        description: Invoice status (paid, pending, overdue)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: _ingestion_date
+        description: Partition date for Bronze layer ingestion
+        data_type: date
+      - name: _source_name
+        description: Name of the source system
+        data_type: varchar
+      - name: _ingested_at
+        description: Timestamp when record was ingested
+        data_type: timestamp
+
+  - name: stg_finance__campaigns
+    description: Silver layer staging model for finance campaigns with deduplication
+    columns:
+      - name: campaign_id
+        description: Unique identifier for the campaign
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: name
+        description: Campaign name
+        data_type: varchar
+        tests:
+          - not_null
+      - name: channel
+        description: Marketing channel (email, paid_search, social, webinar, display)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: start_date
+        description: Date when the campaign started
+        data_type: date
+        tests:
+          - not_null
+      - name: _ingestion_date
+        description: Partition date for Bronze layer ingestion
+        data_type: date
+      - name: _source_name
+        description: Name of the source system
+        data_type: varchar
+      - name: _ingested_at
+        description: Timestamp when record was ingested
+        data_type: timestamp

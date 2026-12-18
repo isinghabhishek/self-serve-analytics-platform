@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: Gold layer fact orders table for marketing domain
+    columns:
+      - name: order_id
+        description: Primary key - unique identifier for the order
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Foreign key to dim_customers.customer_id
+        data_type: varchar
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_date
+        description: Date when the order was placed
+        data_type: date
+        tests:
+          - not_null
+      - name: revenue_usd
+        description: Order revenue in USD
+        data_type: numeric(12,2)
+        tests:
+          - not_null
+      - name: status
+        description: Order status (completed, pending, refunded, cancelled)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: domain
+        description: Domain identifier for data mesh routing
+        data_type: varchar
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: Gold layer dimension customers table for marketing domain
+    columns:
+      - name: customer_id
+        description: Primary key - unique identifier for the customer
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: first_seen_date
+        description: Date when the customer was first seen
+        data_type: date
+        tests:
+          - not_null
+      - name: segment
+        description: Customer segment (enterprise, smb, startup, unknown)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: domain
+        description: Domain identifier for data mesh routing
+        data_type: varchar
+        tests:
+          - not_null

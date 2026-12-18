@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_marketing__orders
+    description: Silver layer staging model for marketing orders with deduplication
+    columns:
+      - name: order_id
+        description: Unique identifier for the order
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Foreign key to dim_customers
+        data_type: varchar
+        tests:
+          - not_null
+      - name: order_date
+        description: Date when the order was placed
+        data_type: date
+        tests:
+          - not_null
+      - name: revenue_usd
+        description: Order revenue in USD
+        data_type: numeric(12,2)
+        tests:
+          - not_null
+      - name: status
+        description: Order status (completed, pending, refunded, cancelled)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: _ingestion_date
+        description: Partition date for Bronze layer ingestion
+        data_type: date
+      - name: _source_name
+        description: Name of the source system
+        data_type: varchar
+      - name: _ingested_at
+        description: Timestamp when record was ingested
+        data_type: timestamp
+
+  - name: stg_marketing__customers
+    description: Silver layer staging model for marketing customers with deduplication
+    columns:
+      - name: customer_id
+        description: Unique identifier for the customer
+        data_type: varchar
+        tests:
+          - not_null
+          - unique
+      - name: first_seen_date
+        description: Date when the customer was first seen
+        data_type: date
+        tests:
+          - not_null
+      - name: segment
+        description: Customer segment (enterprise, smb, startup, unknown)
+        data_type: varchar
+        tests:
+          - not_null
+      - name: _ingestion_date
+        description: Partition date for Bronze layer ingestion
+        data_type: date
+      - name: _source_name
+        description: Name of the source system
+        data_type: varchar
+      - name: _ingested_at
+        description: Timestamp when record was ingested
+        data_type: timestamp

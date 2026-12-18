@@ -1,0 +1,80 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: dev
+    schema: bronze
+    tables:
+      - name: crm_db_orders
+        description: Bronze layer table for orders from CRM database
+        columns:
+          - name: order_id
+            description: Order ID
+          - name: customer_id
+            description: Customer ID
+          - name: order_date
+            description: Order date
+          - name: revenue_usd
+            description: Revenue in USD
+          - name: status
+            description: Order status
+          - name: _ingestion_date
+            description: Partition date
+          - name: _source_name
+            description: Source system name
+          - name: _ingested_at
+            description: Ingestion timestamp
+      
+      - name: marketing_csv_customers
+        description: Bronze layer table for customers from marketing CSV
+        columns:
+          - name: customer_id
+            description: Customer ID
+          - name: first_seen_date
+            description: First seen date
+          - name: segment
+            description: Customer segment
+          - name: _ingestion_date
+            description: Partition date
+          - name: _source_name
+            description: Source system name
+          - name: _ingested_at
+            description: Ingestion timestamp
+      
+      - name: finance_db_invoices
+        description: Bronze layer table for invoices from finance database
+        columns:
+          - name: invoice_id
+            description: Invoice ID
+          - name: customer_id
+            description: Customer ID
+          - name: invoice_date
+            description: Invoice date
+          - name: amount_usd
+            description: Amount in USD
+          - name: status
+            description: Invoice status
+          - name: _ingestion_date
+            description: Partition date
+          - name: _source_name
+            description: Source system name
+          - name: _ingested_at
+            description: Ingestion timestamp
+      
+      - name: finance_csv_campaigns
+        description: Bronze layer table for campaigns from finance CSV
+        columns:
+          - name: campaign_id
+            description: Campaign ID
+          - name: name
+            description: Campaign name
+          - name: channel
+            description: Marketing channel
+          - name: start_date
+            description: Start date
+          - name: _ingestion_date
+            description: Partition date
+          - name: _source_name
+            description: Source system name
+          - name: _ingested_at
+            description: Ingestion timestamp
