@@ -7,9 +7,34 @@ observability).
 
 from dagster import Definitions
 
-# Empty definitions skeleton — populated in tasks 3, 7, 8, and 12.
+# Import Bronze ingestion assets
+from .assets.ingestion import (
+    CAMPAIGNS_SOURCE,
+    CUSTOMERS_SOURCE,
+    INVOICES_SOURCE,
+    ORDERS_SOURCE,
+)
+from .assets.ingestion.ingestion_assets import (
+    orders_ingestion,
+    customers_ingestion,
+    invoices_ingestion,
+    campaigns_ingestion,
+)
+
+# Define definitions with Bronze layer ingestion
 defs = Definitions(
-    assets=[],
+    assets=[
+        # Bronze layer SourceAssets
+        ORDERS_SOURCE,
+        CUSTOMERS_SOURCE,
+        INVOICES_SOURCE,
+        CAMPAIGNS_SOURCE,
+        # Bronze layer ingestion assets
+        orders_ingestion,
+        customers_ingestion,
+        invoices_ingestion,
+        campaigns_ingestion,
+    ],
     schedules=[],
     sensors=[],
     resources={},
