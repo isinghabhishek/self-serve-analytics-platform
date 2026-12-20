@@ -1,7 +1,7 @@
 """Dagster Definitions object for the self-serve analytics platform.
 
 Assets, schedules, sensors, and resources are added incrementally in
-subsequent tasks (Bronze ingestion → dbt integration → Cube refresh →
+subsequent tasks (Bronze ingestion ? dbt integration ? Cube refresh ?
 observability).
 """
 
@@ -21,7 +21,15 @@ from .assets.ingestion.ingestion_assets import (
     campaigns_ingestion,
 )
 
-# Define definitions with Bronze layer ingestion
+# Import dbt assets
+from .assets.dbt.dbt_assets import dbt_analytics_assets
+
+# Import schedules, sensors, and jobs
+from .schedules import dbt_refresh_schedule
+from .sensors import dbt_failure_sensor, bronze_failure_sensor
+from .jobs import DBT_ASSET_JOB, BRONZE_ASSET_JOB
+
+# Define definitions with Bronze layer ingestion and dbt integration
 defs = Definitions(
     assets=[
         # Bronze layer SourceAssets
@@ -34,8 +42,11 @@ defs = Definitions(
         customers_ingestion,
         invoices_ingestion,
         campaigns_ingestion,
+        # dbt analytics assets
+        dbt_analytics_assets,
     ],
-    schedules=[],
-    sensors=[],
+    schedules=[dbt_refresh_schedule],
+    sensors=[dbt_failure_sensor, bronze_failure_sensor],
+    jobs=[DBT_ASSET_JOB, BRONZE_ASSET_JOB],
     resources={},
 )
